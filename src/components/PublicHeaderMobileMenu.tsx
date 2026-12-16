@@ -34,9 +34,10 @@ interface Props {
   menuOpen: boolean;
   setMenuOpen: React.Dispatch<React.SetStateAction<boolean>>;
   Logo?: React.ReactNode;
+  restoreFocus?: () => void;
 }
 
-const PublicHeaderMobileMenu: React.FC<Props> = ({ menuOpen, setMenuOpen, Logo }) => {
+const PublicHeaderMobileMenu: React.FC<Props> = ({ menuOpen, setMenuOpen, Logo, restoreFocus }) => {
   const [submenuOpen, setSubmenuOpen] = useState(true);
   const { user, userRole } = useAuth();
   const { t } = usePreferences();
@@ -66,6 +67,9 @@ const PublicHeaderMobileMenu: React.FC<Props> = ({ menuOpen, setMenuOpen, Logo }
     <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
       <SheetContent
         side="right"
+        onCloseAutoFocus={(event) => {
+          if (restoreFocus) { event.preventDefault(); restoreFocus(); }
+        }}
         className="flex h-full w-[88%] max-w-sm flex-col p-0 border-l border-canvas-hairline bg-canvas-elevated text-ink shadow-2xl z-[100] backdrop-blur-2xl"
       >
         <SheetHeader className="flex h-[72px] flex-row items-center justify-between border-b border-canvas-hairline px-6 space-y-0">
@@ -119,6 +123,7 @@ const PublicHeaderMobileMenu: React.FC<Props> = ({ menuOpen, setMenuOpen, Logo }
           <div className="rounded-2xl bg-canvas-panel/50 border border-canvas-hairline p-2 my-1.5">
             <button
               className="w-full flex items-center justify-between px-3 py-2 text-left text-xs font-bold uppercase tracking-wider text-indigo"
+              aria-expanded={submenuOpen}
               onClick={() => setSubmenuOpen((o) => !o)}
             >
               <span>{t(PUBLIC_NAV_ITEMS[0].title)}</span>
